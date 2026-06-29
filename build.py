@@ -72,10 +72,35 @@ for i, idv in enumerate(IDS):
     if idv in ("02-start","03-benefit","04-set","05-about","06-give","07-gift","08-tiers","09-howmany","10-allset"):
         h = h.replace('<button class="tap ldcta">', f'<button class="tap ldcta" data-action="goto:{nxt}">', 1)
 
-    # selection rows (tap to toggle) — mark with data-action="select"
-    if idv in ("03-benefit","05-about","06-give","08-tiers"):
-        # tag each suggestion/option/tier row container that has a check/plus/radio
-        pass  # handled by JS via .selrow class added below
+    # ----- selectable rows (tap to toggle a selected state) -----
+    IND = '<span class="opt-ind"></span>'
+    IND_T = '<span class="opt-ind" style="margin-top:3px;"></span>'
+    if idv == "03-benefit":   # charities — single choice ("cause")
+        h = h.replace('<div style="display:flex;flex-direction:column;gap:10px;">',
+                      '<div data-group="cause" style="display:flex;flex-direction:column;gap:10px;">')
+        h = h.replace('<div style="display:flex;align-items:center;gap:13px;padding:12px 14px;border:1px solid var(--line);border-radius:13px;background:#fff;">',
+                      '<div class="selrow" data-action="select" style="display:flex;align-items:center;gap:13px;padding:12px 14px;border:1px solid var(--line);border-radius:13px;background:#fff;">')
+        h = h.replace('<span style="width:26px;height:26px;border-radius:50%;background:var(--violet-l);display:flex;align-items:center;justify-content:center;flex:none;"><i data-lucide="plus" style="width:16px;height:16px;color:var(--violet);"></i></span>', IND)
+    elif idv == "05-about":   # connected accounts — multi toggle, pre-on
+        h = h.replace('<div style="display:flex;align-items:center;gap:14px;padding:14px 2px;border-top:1px solid var(--line);">',
+                      '<div class="selrow is-sel" data-action="select" style="display:flex;align-items:center;gap:14px;padding:14px 2px;border-top:1px solid var(--line);">')
+        h = h.replace('<i data-lucide="check" style="width:17px;height:17px;color:var(--burg);flex:none;"></i>', IND)
+    elif idv == "06-give":    # gift options — single choice ("gift"), first preselected
+        h = h.replace('<div style="display:flex;flex-direction:column;margin-top:24px;">',
+                      '<div data-group="gift" style="display:flex;flex-direction:column;margin-top:24px;">')
+        h = h.replace('<div style="display:flex;align-items:flex-start;gap:15px;padding:17px 2px;border-top:1px solid var(--line);border-bottom:1px solid var(--line);">',
+                      '<div class="selrow" data-action="select" style="display:flex;align-items:flex-start;gap:15px;padding:17px 2px;border-top:1px solid var(--line);border-bottom:1px solid var(--line);">')
+        h = h.replace('<div style="display:flex;align-items:flex-start;gap:15px;padding:17px 2px;border-top:1px solid var(--line);">',
+                      '<div class="selrow" data-action="select" style="display:flex;align-items:flex-start;gap:15px;padding:17px 2px;border-top:1px solid var(--line);">')
+        h = h.replace('<div class="selrow" data-action="select"', '<div class="selrow is-sel" data-action="select"', 1)
+        h = h.replace('<span style="width:23px;height:23px;border-radius:50%;background:var(--burg);display:flex;align-items:center;justify-content:center;flex:none;margin-top:3px;"><i data-lucide="check" style="width:14px;height:14px;color:#fff;"></i></span>', IND_T)
+        h = h.replace('<span style="width:23px;height:23px;border-radius:50%;border:1.5px solid var(--line);flex:none;margin-top:3px;"></span>', IND_T)
+    elif idv == "08-tiers":   # giving tiers — single choice ("tier"), first preselected
+        h = h.replace('<div style="display:flex;flex-direction:column;gap:11px;margin-top:20px;">',
+                      '<div data-group="tier" style="display:flex;flex-direction:column;gap:11px;margin-top:20px;">')
+        h = h.replace('<div style="display:flex;align-items:center;gap:12px;border:1px solid var(--line);border-radius:14px;padding:15px 16px;background:#fff;">',
+                      '<div class="selrow tier" data-action="select" style="display:flex;align-items:center;gap:12px;border:1px solid var(--line);border-radius:14px;padding:15px 16px;background:#fff;">')
+        h = h.replace('<div class="selrow tier" data-action="select"', '<div class="selrow tier is-sel" data-action="select"', 1)
 
     # stepper buttons (09)
     if idv == "09-howmany":
@@ -162,8 +187,14 @@ body{
 .ldcta:active{transform:scale(.98);}
 .swatch{width:26px;height:26px;border-radius:7px;}
 /* selectable rows */
-.selrow{transition:background .15s;border-radius:12px;}
-.selrow:active{background:rgba(111,149,189,.08);}
+.selrow{cursor:pointer;transition:transform .12s,border-color .15s,background .15s;}
+.selrow:active{transform:scale(.99);}
+.opt-ind{width:23px;height:23px;border-radius:50%;border:1.5px solid var(--line);background:#fff;position:relative;flex:none;transition:background .15s,border-color .15s;}
+.opt-ind::after{content:"";position:absolute;left:7.5px;top:4px;width:5px;height:9px;border:solid #fff;border-width:0 2px 2px 0;transform:rotate(45deg);opacity:0;transition:opacity .12s;}
+.is-sel .opt-ind{background:var(--burg);border-color:var(--burg);}
+.is-sel .opt-ind::after{opacity:1;}
+/* giving tiers: whole card highlights */
+.tier.is-sel{border-color:var(--violet)!important;background:var(--violet-l)!important;box-shadow:0 0 0 1px var(--violet);}
 /* menu overlay */
 .menu-overlay{position:absolute;inset:0;z-index:50;}
 .menu-overlay[hidden]{display:none;}
