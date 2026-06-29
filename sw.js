@@ -1,4 +1,4 @@
-const VERSION='3ce6d77616';
+const VERSION='50684772b2';
 const CACHE='halo-'+VERSION;
 const ASSETS=["./", "app.js", "assets/aclu.svg", "assets/donor-4.jpg", "assets/donor-5.jpg", "assets/donor-christian.jpg", "assets/donor-emma.jpg", "assets/donor-thalita.jpg", "assets/imdb.svg", "assets/instagram.svg", "assets/lux-hero.jpg", "assets/lux-wordmark.png", "assets/planned-parenthood.svg", "assets/spotify-symbol.svg", "assets/video-gift.jpg", "assets/wax-halo.png", "assets/wck.svg", "fonts.css", "fonts/Qw3aZQNVED7rKGKxtqIqX5EUA3x4Vn8siqM7.woff2", "fonts/Qw3aZQNVED7rKGKxtqIqX5EUAnx4Vn8siqM7.woff2", "fonts/Qw3aZQNVED7rKGKxtqIqX5EUDXx4Vn8sig.woff2", "fonts/UqyVK80NJXN4zfRgbdfbo55cV-UyZKA.woff2", "fonts/UqyVK80NJXN4zfRgbdfbo5BcV-UyZKAbcw.woff2", "fonts/UqyVK80NJXN4zfRgbdfbo5pcV-UyZKAbcw.woff2", "icons/apple-touch-icon.png", "icons/icon-192.png", "icons/icon-512.png", "icons/icon-maskable-512.png", "icons/icon.svg", "index.html", "lucide.min.js", "manifest.webmanifest"];
 self.addEventListener('install',e=>{self.skipWaiting();e.waitUntil(caches.open(CACHE).then(c=>c.addAll(ASSETS)).catch(()=>{}));});
