@@ -68,9 +68,11 @@ for i, idv in enumerate(IDS):
         h = h.replace('<i data-lucide="x" style="width:22px;height:22px;color:var(--burg);"></i>',
                       '<button class="tap" data-action="goto:01-home" aria-label="Close" style="display:flex;color:var(--burg);"><i data-lucide="x" style="width:22px;height:22px;"></i></button>')
 
-    # generic: wire the single primary .ldcta to next (screens 02-10)
+    # generic: wire the single primary .ldcta to next (screens 02-10).
+    # Use a regex so it matches whether or not the button has extra attributes
+    # (e.g. screen 03's Continue has style="margin-top:14px;").
     if idv in ("02-start","03-benefit","04-set","05-about","06-give","07-gift","08-tiers","09-howmany","10-allset"):
-        h = h.replace('<button class="tap ldcta">', f'<button class="tap ldcta" data-action="goto:{nxt}">', 1)
+        h = re.sub(r'<button class="tap ldcta"', f'<button class="tap ldcta" data-action="goto:{nxt}"', h, count=1)
 
     # ----- selectable rows (tap to toggle a selected state) -----
     IND = '<span class="opt-ind"></span>'
