@@ -116,7 +116,7 @@ for i, idv in enumerate(IDS):
                       'letter-spacing:-.025em;margin-top:12px;" id="raise">$85k–$300k</div>')
 
     st = f' style="{style.strip()}"' if 'background' in style else ''
-    sections.append(f'<section class="screen" data-screen="{idv}"{st}>\n{h}\n</section>')
+    sections.append(f'<section class="screen" data-screen="{idv}"><div class="artboard"{st}>\n{h}\n</div></section>')
 
 # ---------- menu drawer (overlay) from SCREEN 14 ----------
 menu_block = blocks[13]
@@ -172,16 +172,18 @@ body{
   --ease-out:cubic-bezier(.22,.61,.36,1);
   --font-sans:'Josefin Sans',sans-serif;--font-serif:'Poiret One',sans-serif;--font-display:'Poiret One',sans-serif;
 }
-/* the app fills the viewport; centered + capped on large/desktop screens */
-.app{position:relative;width:100%;max-width:480px;margin:0 auto;height:100dvh;height:100vh;overflow:hidden;background:linear-gradient(180deg,#FBF8F8 0%,#F3F5F8 100%);}
-@supports (height:100dvh){.app{height:100dvh;}}
-/* each screen = full app viewport, content reflows */
-.screen{position:absolute;inset:0;display:none;flex-direction:column;background:linear-gradient(180deg,#FBF8F8 0%,#F3F5F8 100%);overflow:hidden;}
+/* The design is a fixed 336x728 artboard. We scale the WHOLE artboard to the
+   device (transform:scale), so type + spacing grow together and the composition
+   the designer made is preserved — just bigger, filling a real phone. */
+.app{position:fixed;inset:0;overflow:hidden;background:linear-gradient(180deg,#FBF8F8 0%,#F3F5F8 100%);}
+.stage{position:absolute;left:0;right:0;top:env(safe-area-inset-top,0px);bottom:env(safe-area-inset-bottom,0px);display:flex;align-items:center;justify-content:center;overflow:hidden;}
+.screen{position:absolute;inset:0;display:none;align-items:center;justify-content:center;}
 .screen.active{display:flex;}
-.sb{display:flex;justify-content:space-between;align-items:center;padding:max(15px,env(safe-area-inset-top)) 28px 7px;font-family:var(--font-sans);font-size:13px;font-weight:400;color:var(--burg);flex:none;}
+.artboard{width:336px;height:728px;flex:none;position:relative;display:flex;flex-direction:column;overflow:hidden;background:linear-gradient(180deg,#FBF8F8 0%,#F3F5F8 100%);transform:scale(var(--s,1));transform-origin:center center;}
+.sb{display:flex;justify-content:space-between;align-items:center;padding:15px 28px 7px;font-family:var(--font-sans);font-size:13px;font-weight:400;color:var(--burg);flex:none;}
+/* installed: real iOS status bar shows; keep the mock bar's space (no shift) */
 @media (display-mode:standalone),(display-mode:fullscreen){
-  .mock-statusbar{display:none!important;}
-  .screen{padding-top:env(safe-area-inset-top);}
+  .mock-statusbar{visibility:hidden;}
 }
 .tap{cursor:pointer;border:none;background:none;font:inherit;color:inherit;text-align:left;}
 .tap:active{opacity:.6;}
@@ -234,11 +236,10 @@ doc = f"""<!DOCTYPE html>
 </head>
 <body>
 <div class="phi app" id="app">
-
+<div class="stage">
 {SCREENS_HTML}
-
+</div>
 {menu_overlay}
-
 </div>
 <script src="lucide.min.js"></script>
 <script src="app.js"></script>

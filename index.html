@@ -32,16 +32,18 @@ body{
   --ease-out:cubic-bezier(.22,.61,.36,1);
   --font-sans:'Josefin Sans',sans-serif;--font-serif:'Poiret One',sans-serif;--font-display:'Poiret One',sans-serif;
 }
-/* the app fills the viewport; centered + capped on large/desktop screens */
-.app{position:relative;width:100%;max-width:480px;margin:0 auto;height:100dvh;height:100vh;overflow:hidden;background:linear-gradient(180deg,#FBF8F8 0%,#F3F5F8 100%);}
-@supports (height:100dvh){.app{height:100dvh;}}
-/* each screen = full app viewport, content reflows */
-.screen{position:absolute;inset:0;display:none;flex-direction:column;background:linear-gradient(180deg,#FBF8F8 0%,#F3F5F8 100%);overflow:hidden;}
+/* The design is a fixed 336x728 artboard. We scale the WHOLE artboard to the
+   device (transform:scale), so type + spacing grow together and the composition
+   the designer made is preserved — just bigger, filling a real phone. */
+.app{position:fixed;inset:0;overflow:hidden;background:linear-gradient(180deg,#FBF8F8 0%,#F3F5F8 100%);}
+.stage{position:absolute;left:0;right:0;top:env(safe-area-inset-top,0px);bottom:env(safe-area-inset-bottom,0px);display:flex;align-items:center;justify-content:center;overflow:hidden;}
+.screen{position:absolute;inset:0;display:none;align-items:center;justify-content:center;}
 .screen.active{display:flex;}
-.sb{display:flex;justify-content:space-between;align-items:center;padding:max(15px,env(safe-area-inset-top)) 28px 7px;font-family:var(--font-sans);font-size:13px;font-weight:400;color:var(--burg);flex:none;}
+.artboard{width:336px;height:728px;flex:none;position:relative;display:flex;flex-direction:column;overflow:hidden;background:linear-gradient(180deg,#FBF8F8 0%,#F3F5F8 100%);transform:scale(var(--s,1));transform-origin:center center;}
+.sb{display:flex;justify-content:space-between;align-items:center;padding:15px 28px 7px;font-family:var(--font-sans);font-size:13px;font-weight:400;color:var(--burg);flex:none;}
+/* installed: real iOS status bar shows; keep the mock bar's space (no shift) */
 @media (display-mode:standalone),(display-mode:fullscreen){
-  .mock-statusbar{display:none!important;}
-  .screen{padding-top:env(safe-area-inset-top);}
+  .mock-statusbar{visibility:hidden;}
 }
 .tap{cursor:pointer;border:none;background:none;font:inherit;color:inherit;text-align:left;}
 .tap:active{opacity:.6;}
@@ -77,8 +79,8 @@ body{
 </head>
 <body>
 <div class="phi app" id="app">
-
-<section class="screen" data-screen="01-home">
+<div class="stage">
+<section class="screen" data-screen="01-home"><div class="artboard">
 
         <div class="sb mock-statusbar"><span>9:41</span><span style="display:flex;gap:7px;align-items:center;"><i data-lucide="signal" style="width:15px;height:15px;"></i><i data-lucide="wifi" style="width:15px;height:15px;"></i><i data-lucide="battery-full" style="width:22px;height:22px;"></i></span></div>
         <!-- centered ceremony (Concept B) -->
@@ -101,9 +103,9 @@ body{
           </div>
         </div>
       
-</section>
+</div></section>
 
-<section class="screen" data-screen="02-start">
+<section class="screen" data-screen="02-start"><div class="artboard">
 
         <div class="sb mock-statusbar"><span>9:41</span><span style="display:flex;gap:7px;align-items:center;"><i data-lucide="signal" style="width:15px;height:15px;"></i><i data-lucide="wifi" style="width:15px;height:15px;"></i><i data-lucide="battery-full" style="width:22px;height:22px;"></i></span></div>
         <!-- header -->
@@ -137,9 +139,9 @@ body{
           <button class="tap ldcta" data-action="goto:03-benefit">Begin →</button>
         </div>
       
-</section>
+</div></section>
 
-<section class="screen" data-screen="03-benefit">
+<section class="screen" data-screen="03-benefit"><div class="artboard">
 
         <div class="sb mock-statusbar"><span>9:41</span><span style="display:flex;gap:7px;align-items:center;"><i data-lucide="signal" style="width:15px;height:15px;"></i><i data-lucide="wifi" style="width:15px;height:15px;"></i><i data-lucide="battery-full" style="width:22px;height:22px;"></i></span></div>
         <div style="display:flex;align-items:center;justify-content:space-between;padding:6px 18px 14px;border-bottom:1px solid var(--line);">
@@ -191,9 +193,9 @@ body{
           <button class="tap ldcta" data-action="goto:04-set" style="margin-top:14px;">Continue</button>
         </div>
       
-</section>
+</div></section>
 
-<section class="screen" data-screen="04-set">
+<section class="screen" data-screen="04-set"><div class="artboard">
 
         <div class="sb mock-statusbar"><span>9:41</span><span style="display:flex;gap:7px;align-items:center;"><i data-lucide="signal" style="width:15px;height:15px;"></i><i data-lucide="wifi" style="width:15px;height:15px;"></i><i data-lucide="battery-full" style="width:22px;height:22px;"></i></span></div>
         <div style="flex:1;display:flex;flex-direction:column;align-items:center;justify-content:center;text-align:center;padding:30px 30px 24px;">
@@ -219,9 +221,9 @@ body{
           <button class="tap ldcta" data-action="goto:05-about">Keep going →</button>
         </div>
       
-</section>
+</div></section>
 
-<section class="screen" data-screen="05-about">
+<section class="screen" data-screen="05-about"><div class="artboard">
 
         <div class="sb mock-statusbar"><span>9:41</span><span style="display:flex;gap:7px;align-items:center;"><i data-lucide="signal" style="width:15px;height:15px;"></i><i data-lucide="wifi" style="width:15px;height:15px;"></i><i data-lucide="battery-full" style="width:22px;height:22px;"></i></span></div>
         <div style="display:flex;align-items:center;justify-content:space-between;padding:6px 18px 14px;border-bottom:1px solid var(--line);">
@@ -265,9 +267,9 @@ body{
           <button class="tap ldcta" data-action="goto:06-give">Continue →</button>
         </div>
       
-</section>
+</div></section>
 
-<section class="screen" data-screen="06-give">
+<section class="screen" data-screen="06-give"><div class="artboard">
 
         <div class="sb mock-statusbar"><span>9:41</span><span style="display:flex;gap:7px;align-items:center;"><i data-lucide="signal" style="width:15px;height:15px;"></i><i data-lucide="wifi" style="width:15px;height:15px;"></i><i data-lucide="battery-full" style="width:22px;height:22px;"></i></span></div>
         <div style="display:flex;align-items:center;justify-content:space-between;padding:6px 18px 14px;border-bottom:1px solid var(--line);">
@@ -318,9 +320,9 @@ body{
           <button class="tap ldcta" data-action="goto:07-gift">Continue →</button>
         </div>
       
-</section>
+</div></section>
 
-<section class="screen" data-screen="07-gift">
+<section class="screen" data-screen="07-gift"><div class="artboard">
 
         <div class="sb mock-statusbar"><span>9:41</span><span style="display:flex;gap:7px;align-items:center;"><i data-lucide="signal" style="width:15px;height:15px;"></i><i data-lucide="wifi" style="width:15px;height:15px;"></i><i data-lucide="battery-full" style="width:22px;height:22px;"></i></span></div>
         <div style="display:flex;align-items:center;justify-content:space-between;padding:6px 18px 14px;border-bottom:1px solid var(--line);">
@@ -348,9 +350,9 @@ body{
           <button class="tap ldcta" data-action="goto:08-tiers">Continue →</button>
         </div>
       
-</section>
+</div></section>
 
-<section class="screen" data-screen="08-tiers">
+<section class="screen" data-screen="08-tiers"><div class="artboard">
 
         <div class="sb mock-statusbar"><span>9:41</span><span style="display:flex;gap:7px;align-items:center;"><i data-lucide="signal" style="width:15px;height:15px;"></i><i data-lucide="wifi" style="width:15px;height:15px;"></i><i data-lucide="battery-full" style="width:22px;height:22px;"></i></span></div>
         <div style="display:flex;align-items:center;justify-content:space-between;padding:6px 18px 14px;border-bottom:1px solid var(--line);">
@@ -385,9 +387,9 @@ body{
           <button class="tap ldcta" data-action="goto:09-howmany">Looks good →</button>
         </div>
       
-</section>
+</div></section>
 
-<section class="screen" data-screen="09-howmany">
+<section class="screen" data-screen="09-howmany"><div class="artboard">
 
         <div class="sb mock-statusbar"><span>9:41</span><span style="display:flex;gap:7px;align-items:center;"><i data-lucide="signal" style="width:15px;height:15px;"></i><i data-lucide="wifi" style="width:15px;height:15px;"></i><i data-lucide="battery-full" style="width:22px;height:22px;"></i></span></div>
         <div style="display:flex;align-items:center;justify-content:space-between;padding:6px 18px 14px;border-bottom:1px solid var(--line);">
@@ -424,9 +426,9 @@ body{
           <button class="tap ldcta" data-action="goto:10-allset">Continue →</button>
         </div>
       
-</section>
+</div></section>
 
-<section class="screen" data-screen="10-allset">
+<section class="screen" data-screen="10-allset"><div class="artboard">
 
         <!-- finale preview band -->
         <div style="position:relative;height:214px;flex:none;background-image:url('assets/lux-hero.jpg');background-size:cover;background-position:50% 24%;background-color:#1d0009;">
@@ -455,9 +457,9 @@ body{
           <button class="tap ldcta" data-action="goto:11-tracker">Go live →</button>
         </div>
       
-</section>
+</div></section>
 
-<section class="screen" data-screen="11-tracker">
+<section class="screen" data-screen="11-tracker"><div class="artboard">
 
         <div class="sb mock-statusbar"><span>9:41</span><span style="display:flex;gap:7px;align-items:center;"><i data-lucide="signal" style="width:15px;height:15px;"></i><i data-lucide="wifi" style="width:15px;height:15px;"></i><i data-lucide="battery-full" style="width:22px;height:22px;"></i></span></div>
         <div style="display:flex;justify-content:flex-end;align-items:center;gap:14px;padding:2px 22px 0;"><span style="display:flex;align-items:center;gap:6px;font-family:var(--font-sans);font-size:11px;font-weight:600;letter-spacing:.14em;text-transform:uppercase;color:#0F7A43;"><span style="width:6px;height:6px;border-radius:50%;background:#16A34A;animation:phi-live 1.8s ease-out infinite;"></span>Live</span><button class="tap" aria-label="Open menu" data-action="open-menu" style="display:flex;align-items:center;justify-content:center;color:var(--burg);"><i data-lucide="menu" style="width:22px;height:22px;"></i></button></div>
@@ -534,9 +536,9 @@ body{
           <button class="tap ldcta"><i data-lucide="send" style="width:18px;height:18px;"></i>Post</button>
         </div>
       
-</section>
+</div></section>
 
-<section class="screen" data-screen="12-dashboard">
+<section class="screen" data-screen="12-dashboard"><div class="artboard">
 
         <div class="sb mock-statusbar"><span>9:41</span><span style="display:flex;gap:7px;align-items:center;"><i data-lucide="signal" style="width:15px;height:15px;"></i><i data-lucide="wifi" style="width:15px;height:15px;"></i><i data-lucide="battery-full" style="width:22px;height:22px;"></i></span></div>
         <div style="display:flex;align-items:center;justify-content:space-between;padding:6px 20px 14px;">
@@ -603,9 +605,9 @@ body{
           </div>
         </div>
       
-</section>
+</div></section>
 
-<section class="screen" data-screen="13-wrapped" style="style="background:#EAF0F4;"">
+<section class="screen" data-screen="13-wrapped"><div class="artboard" style="style="background:#EAF0F4;"">
 
         <div style="position:absolute;inset:0;background-image:url('assets/lux-hero.jpg');background-size:auto 98%;background-position:50% -10px;background-repeat:no-repeat;background-color:#1d0009;"></div>
         <div style="position:absolute;inset:0;background:linear-gradient(180deg, rgba(90,100,114,.22) 0%, rgba(90,100,114,0) 24%, rgba(243,245,248,.55) 52%, rgba(243,245,248,.96) 74%, #F3F5F8 100%);"></div>
@@ -641,8 +643,8 @@ body{
           <button class="tap" style="width:100%;margin-top:12px;color:#6F95BD;font-family:var(--font-sans);font-size:14px;display:flex;align-items:center;justify-content:center;gap:7px;"><i data-lucide="share-2" style="width:15px;height:15px;"></i>Share your wrapped</button>
         </div>
       
-</section>
-
+</div></section>
+</div>
 <div id="menu" class="menu-overlay" hidden>
   <div class="menu-scrim" data-action="close-menu"></div>
   <div style="position:absolute;top:0;bottom:0;right:0;width:250px;background:linear-gradient(180deg,#FBFAFB,#F1F4F8);box-shadow:-12px 0 30px rgba(70,84,104,.22);display:flex;flex-direction:column;padding:22px 20px;">
@@ -682,7 +684,6 @@ body{
           </div>
         </div>
 </div>
-
 </div>
 <script src="lucide.min.js"></script>
 <script src="app.js"></script>

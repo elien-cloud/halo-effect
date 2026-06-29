@@ -11,6 +11,17 @@
 
     var current = null, history = [];
 
+    // scale the 336x728 artboard to fill the safe area of the device
+    function fit() {
+      var st = app.querySelector('.stage');
+      if (!st) return;
+      var w = st.clientWidth, h = st.clientHeight;
+      if (!w || !h) return;
+      var s = Math.min(w / 336, h / 728);
+      s = Math.max(0.5, Math.min(s, 1.8));
+      document.documentElement.style.setProperty('--s', s.toFixed(4));
+    }
+
     function show(id, opts) {
       opts = opts || {};
       if (!byId[id]) return;
@@ -92,6 +103,11 @@
         } catch (e) {}
       } else { return setTimeout(icons, 60); }
     }
+
+    fit();
+    window.addEventListener('resize', fit);
+    window.addEventListener('orientationchange', function () { setTimeout(fit, 200); });
+    [60, 200, 500, 1000].forEach(function (ms) { setTimeout(fit, ms); });
 
     show('01-home', { push: false });
     history = [];
