@@ -249,3 +249,34 @@ doc = f"""<!DOCTYPE html>
 open(OUT, "w", encoding="utf-8").write(doc)
 print("wrote", OUT, len(doc), "bytes;", len(sections), "screens")
 print("screens:", [s.split('data-screen=\"')[1][:12] for s in sections])
+
+# ---------- service worker (offline + auto-update) ----------
+import hashlib, os, json
+proj = os.path.dirname(OUT)
+SKIP = {"sw.js", "build.py", "README.md", ".nojekyll", ".DS_Store"}
+cache_files = ["./"]
+for root, dirs, files in os.walk(proj):
+    dirs[:] = [d for d in dirs if d not in (".git",)]
+    for f in files:
+        rel = os.path.relpath(os.path.join(root, f), proj)
+        if rel in SKIP or rel.endswith(".py") or rel.startswith(".git"):
+            continue
+        cache_files.append(rel)
+cache_files = sorted(set(cache_files))
+# version hash: changes only when content actually changes -> SW updates then
+hh = hashlib.sha1()
+for f in ("index.html", "app.js", "manifest.webmanifest"):
+    hh.update(open(os.path.join(proj, f), "rb").read())
+for f in cache_files:
+    hh.update(f.encode())
+VER = hh.hexdigest()[:10]
+SW = ("const VERSION='" + VER + "';\n"
+      "const CACHE='halo-'+VERSION;\n"
+      "const ASSETS=" + json.dumps(cache_files) + ";\n"
+      "self.addEventListener('install',e=>{self.skipWaiting();e.waitUntil(caches.open(CACHE).then(c=>c.addAll(ASSETS)).catch(()=>{}));});\n"
+      "self.addEventListener('activate',e=>{e.waitUntil((async()=>{const ks=await caches.keys();await Promise.all(ks.filter(k=>k!==CACHE).map(k=>caches.delete(k)));await self.clients.claim();})());});\n"
+      "self.addEventListener('fetch',e=>{const req=e.request;if(req.method!=='GET')return;\n"
+      "if(req.mode==='navigate'){e.respondWith(fetch(req).then(r=>{const cp=r.clone();caches.open(CACHE).then(c=>c.put(req,cp));return r;}).catch(()=>caches.match(req).then(m=>m||caches.match('index.html'))));return;}\n"
+      "e.respondWith(caches.match(req).then(m=>m||fetch(req).then(r=>{const cp=r.clone();caches.open(CACHE).then(c=>c.put(req,cp));return r;})));});\n")
+open(os.path.join(proj, "sw.js"), "w").write(SW)
+print("sw.js version", VER, "caching", len(cache_files), "files")

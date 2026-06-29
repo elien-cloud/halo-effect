@@ -116,4 +116,18 @@
   }
   if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', init);
   else init();
+
+  // ----- service worker: offline cache + auto-update on new deploy -----
+  if ('serviceWorker' in navigator) {
+    window.addEventListener('load', function () {
+      var hadController = !!navigator.serviceWorker.controller;
+      var refreshing = false;
+      navigator.serviceWorker.addEventListener('controllerchange', function () {
+        if (!hadController || refreshing) return;  // skip the very first install
+        refreshing = true;
+        window.location.reload();
+      });
+      navigator.serviceWorker.register('sw.js').catch(function () {});
+    });
+  }
 })();
