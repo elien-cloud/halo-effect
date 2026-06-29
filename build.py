@@ -1,0 +1,217 @@
+#!/usr/bin/env python3
+"""Build the Halo Philanthropy Flow PWA (index.html) from the design reference.
+
+Reuses the EXACT inner markup of each .screen from the annotated source
+(Light Deco .dc.html) for pixel fidelity, then transforms the storyboard into a
+single-screen-at-a-time, fully-wired SPA per BUILD_SPEC.
+"""
+import re, html as _html
+
+SRC = "/private/tmp/claude-501/-Users-elienbecque-code-elienima-com/7c5ac597-9143-42b4-866f-82435483a69f/scratchpad/handoff/design_handoff_philanthropy_flow/Philanthropy Flow - Light Deco.dc.html"
+OUT = "/Users/elienbecque/code/halo-v2/index.html"
+
+src = open(SRC, encoding="utf-8").read()
+
+# screen id order (flow); index i -> id
+IDS = ["01-home","02-start","03-benefit","04-set","05-about","06-give","07-gift",
+       "08-tiers","09-howmany","10-allset","11-tracker","12-dashboard","13-wrapped"]
+
+# split source into the 14 SCREEN comment blocks
+blocks = re.split(r'<!--\s*─+\s*SCREEN \d+', src)[1:]  # [0]=preamble
+assert len(blocks) >= 14, f"found {len(blocks)} blocks"
+
+def inner_of(block):
+    m = re.search(r'<div class="screen"([^>]*)>(.*)</div></div>\s*</div>', block, re.S)
+    assert m, "screen inner not found"
+    return m.group(1), m.group(2)
+
+# ---------- transforms applied to each screen's inner HTML ----------
+def common(h):
+    h = h.replace('class="sb"', 'class="sb mock-statusbar"')
+    # re-point optimized assets
+    h = h.replace('assets/donor-thalita.png','assets/donor-thalita.jpg')
+    h = h.replace('assets/donor-5.png','assets/donor-5.jpg')
+    h = h.replace('assets/video-gift.png','assets/video-gift.jpg')
+    # open-menu buttons
+    h = h.replace('onClick="{{ openMenu }}"', 'data-action="open-menu"')
+    # Back row -> actionable
+    h = h.replace(
+        '<span style="display:flex;align-items:center;gap:6px;font-family:var(--font-sans);font-size:15px;font-weight:500;color:var(--burg);"><i data-lucide="chevron-left" style="width:20px;height:20px;"></i>Back</span>',
+        '<button class="tap" data-action="back" style="display:flex;align-items:center;gap:6px;font-family:var(--font-sans);font-size:15px;font-weight:500;color:var(--burg);"><i data-lucide="chevron-left" style="width:20px;height:20px;"></i>Back</button>')
+    return h
+
+# the Lux Solé wordmark -> recolorable PNG mask span
+def wordmark(h, size_px, color_var):
+    span = (f'<span class="wordmark" style="display:inline-block;width:{size_px*4.1:.0f}px;'
+            f'max-width:78%;height:{size_px*1.18:.0f}px;background-color:{color_var};'
+            f'-webkit-mask:url(assets/lux-wordmark.png) center/contain no-repeat;'
+            f'mask:url(assets/lux-wordmark.png) center/contain no-repeat;" role="img" aria-label="Lux Solé"></span>')
+    return span
+
+sections = []
+for i, idv in enumerate(IDS):
+    style, h = inner_of(blocks[i])
+    h = common(h)
+
+    # primary CTA wiring
+    nxt = IDS[i+1] if i+1 < len(IDS) else None
+    if idv == "01-home":
+        h = h.replace('<button class="tap ldcta">New philanthropic campaign</button>',
+                      '<button class="tap ldcta" data-action="goto:02-start">New philanthropic campaign</button>')
+        h = h.replace('<button class="tap" style="font-family:var(--font-sans);font-size:14px;color:var(--burg);text-align:center;width:100%;letter-spacing:.01em;">Start a broadcast</button>',
+                      '<button class="tap" data-action="goto:11-tracker" style="font-family:var(--font-sans);font-size:14px;color:var(--burg);text-align:center;width:100%;letter-spacing:.01em;">Start a broadcast</button>')
+        # wordmark (52px display in source)
+        h = re.sub(r'<div style="font-family:\'Playground\',serif;[^"]*">Lux Solé</div>',
+                   wordmark(h,52,'var(--burg)'), h)
+    elif idv == "02-start":
+        # make the X clickable -> home
+        h = h.replace('<i data-lucide="x" style="width:22px;height:22px;color:var(--burg);"></i>',
+                      '<button class="tap" data-action="goto:01-home" aria-label="Close" style="display:flex;color:var(--burg);"><i data-lucide="x" style="width:22px;height:22px;"></i></button>')
+
+    # generic: wire the single primary .ldcta to next (screens 02-10)
+    if idv in ("02-start","03-benefit","04-set","05-about","06-give","07-gift","08-tiers","09-howmany","10-allset"):
+        h = h.replace('<button class="tap ldcta">', f'<button class="tap ldcta" data-action="goto:{nxt}">', 1)
+
+    # selection rows (tap to toggle) — mark with data-action="select"
+    if idv in ("03-benefit","05-about","06-give","08-tiers"):
+        # tag each suggestion/option/tier row container that has a check/plus/radio
+        pass  # handled by JS via .selrow class added below
+
+    # stepper buttons (09)
+    if idv == "09-howmany":
+        h = h.replace('<span style="width:44px;height:44px;display:flex;align-items:center;justify-content:center;flex:none;"><i data-lucide="minus" style="width:22px;height:22px;color:var(--burg-l);"></i></span>',
+                      '<button class="tap" data-action="step:-1" style="width:44px;height:44px;display:flex;align-items:center;justify-content:center;flex:none;color:var(--burg-l);"><i data-lucide="minus" style="width:22px;height:22px;"></i></button>')
+        h = h.replace('<span style="width:44px;height:44px;display:flex;align-items:center;justify-content:center;flex:none;"><i data-lucide="plus" style="width:22px;height:22px;color:var(--burg-l);"></i></span>',
+                      '<button class="tap" data-action="step:1" style="width:44px;height:44px;display:flex;align-items:center;justify-content:center;flex:none;color:var(--burg-l);"><i data-lucide="plus" style="width:22px;height:22px;"></i></button>')
+        h = h.replace('letter-spacing:-.01em;min-width:88px;text-align:center;">100</span>',
+                      'letter-spacing:-.01em;min-width:88px;text-align:center;" id="qty">100</span>')
+        h = h.replace('letter-spacing:-.025em;margin-top:12px;">$85k–$300k</div>',
+                      'letter-spacing:-.025em;margin-top:12px;" id="raise">$85k–$300k</div>')
+
+    st = f' style="{style.strip()}"' if 'background' in style else ''
+    sections.append(f'<section class="screen" data-screen="{idv}"{st}>\n{h}\n</section>')
+
+# ---------- menu drawer (overlay) from SCREEN 14 ----------
+menu_block = blocks[13]
+m = re.search(r'(<div style="position:absolute;top:0;bottom:0;right:0;width:250px;.*?</div>\s*</div>)\s*</div></div>', menu_block, re.S)
+drawer = m.group(1)
+drawer = drawer.replace('onClick="{{ closeMenu }}"', 'data-action="close-menu"')
+drawer = drawer.replace('onClick="{{ goPage }}"', 'data-action="goto:10-allset"')
+drawer = drawer.replace('onClick="{{ goTracker }}"', 'data-action="goto:11-tracker"')
+drawer = drawer.replace('onClick="{{ goDashboard }}"', 'data-action="goto:12-dashboard"')
+drawer = drawer.replace('onClick="{{ goWrapped }}"', 'data-action="goto:13-wrapped"')
+# neutralize the source's hardcoded "Dashboard active" styling so only the
+# real current screen highlights (handled dynamically in app.js)
+drawer = drawer.replace('font-size:15px;color:#0F7A43;font-weight:600;border-bottom',
+                        'font-size:15px;color:var(--text-body);border-bottom')
+drawer = drawer.replace('<i data-lucide="layout-grid" style="width:19px;height:19px;color:#0F7A43;"></i>',
+                        '<i data-lucide="layout-grid" style="width:19px;height:19px;color:var(--burg-l);"></i>')
+# screen-preview rows: pickScreen + data-idx -> goto id (idx 0..12; 13=menu has no screen -> drop action)
+def pick_repl(mt):
+    idx = int(mt.group(1))
+    if idx < len(IDS):
+        return f'data-action="goto:{IDS[idx]}" data-idx="{idx}"'
+    return f'data-idx="{idx}"'  # "14 Menu" preview -> inert
+drawer = re.sub(r'onClick="\{\{ pickScreen \}\}" data-idx="(\d+)"', pick_repl, drawer)
+# wordmark in drawer header (33px)
+drawer = re.sub(r'<span style="font-family:\'Playground\',serif;[^"]*">Lux Solé</span>',
+                wordmark(drawer,33,'var(--burg-d)'), drawer)
+drawer = drawer.replace('assets/lux-hero.jpg','assets/lux-hero.jpg')  # noop, kept local
+
+menu_overlay = f'''<div id="menu" class="menu-overlay" hidden>
+  <div class="menu-scrim" data-action="close-menu"></div>
+  {drawer}
+</div>'''
+
+SCREENS_HTML = "\n\n".join(sections)
+
+# ---------- assemble index.html ----------
+HEAD_CSS = r"""
+*{margin:0;padding:0;box-sizing:border-box;-webkit-tap-highlight-color:transparent;}
+html,body{height:100%;}
+body{
+  background:#C2CAD3;
+  font-family:'Josefin Sans',sans-serif;
+  overscroll-behavior:none;
+  -webkit-user-select:none;user-select:none;
+}
+.phi{
+  --violet:#6F95BD;--violet-d:#587EA6;--violet-l:#E7EEF5;
+  --burg:#525C6A;--burg-d:#3F4756;--burg-l:#8893A1;
+  --pink:#F3F5F8;--pink-2:#E2E9F0;--paper:#FBFAFB;
+  --brand:#6F95BD;--on-brand:#FFFFFF;
+  --text-strong:#525C6A;--text-body:#5A6470;--text-muted:#9AA3AD;--line:#E4E9EF;
+  --gold:#C8A6B4;--gold-l:#E7D3DB;--gold-d:#A98796;
+  --ease-out:cubic-bezier(.22,.61,.36,1);
+  --font-sans:'Josefin Sans',sans-serif;--font-serif:'Poiret One',sans-serif;--font-display:'Poiret One',sans-serif;
+}
+/* the app fills the viewport; centered + capped on large/desktop screens */
+.app{position:relative;width:100%;max-width:480px;margin:0 auto;height:100dvh;height:100vh;overflow:hidden;background:linear-gradient(180deg,#FBF8F8 0%,#F3F5F8 100%);}
+@supports (height:100dvh){.app{height:100dvh;}}
+/* each screen = full app viewport, content reflows */
+.screen{position:absolute;inset:0;display:none;flex-direction:column;background:linear-gradient(180deg,#FBF8F8 0%,#F3F5F8 100%);overflow:hidden;}
+.screen.active{display:flex;}
+.sb{display:flex;justify-content:space-between;align-items:center;padding:max(15px,env(safe-area-inset-top)) 28px 7px;font-family:var(--font-sans);font-size:13px;font-weight:400;color:var(--burg);flex:none;}
+@media (display-mode:standalone),(display-mode:fullscreen){
+  .mock-statusbar{display:none!important;}
+  .screen{padding-top:env(safe-area-inset-top);}
+}
+.tap{cursor:pointer;border:none;background:none;font:inherit;color:inherit;text-align:left;}
+.tap:active{opacity:.6;}
+.ldcta{display:flex;align-items:center;justify-content:center;gap:8px;width:100%;background:linear-gradient(100deg,#F0CDD9 0%,#DEE2E9 48%,#BCD3E8 100%);color:#48515F;font-family:'Josefin Sans',sans-serif;font-weight:600;font-size:15px;line-height:1;letter-spacing:.04em;text-align:center;padding:17px 16px;border-radius:999px;box-shadow:0 8px 20px rgba(150,170,190,.45),inset 0 1px 0 rgba(255,255,255,.6);transition:transform .12s;}
+.ldcta:active{transform:scale(.98);}
+.swatch{width:26px;height:26px;border-radius:7px;}
+/* selectable rows */
+.selrow{transition:background .15s;border-radius:12px;}
+.selrow:active{background:rgba(111,149,189,.08);}
+/* menu overlay */
+.menu-overlay{position:absolute;inset:0;z-index:50;}
+.menu-overlay[hidden]{display:none;}
+.menu-scrim{position:absolute;inset:0;background:rgba(60,71,86,.34);animation:fade .2s ease;}
+.menu-overlay .drawer-anim{animation:slidein .26s var(--ease-out);}
+@keyframes fade{from{opacity:0;}to{opacity:1;}}
+@keyframes slidein{from{transform:translateX(100%);}to{transform:translateX(0);}}
+.menu-overlay [data-action]{cursor:pointer;}
+.menu-item-active{color:#0F7A43!important;font-weight:600;}
+@keyframes phi-pop{0%{transform:scale(.4);opacity:0;}60%{transform:scale(1.1);opacity:1;}100%{transform:scale(1);opacity:1;}}
+@keyframes phi-ring{0%{transform:scale(.6);opacity:.55;}100%{transform:scale(1.9);opacity:0;}}
+@keyframes phi-spark{0%{transform:translateY(6px) scale(.4);opacity:0;}40%{opacity:1;}100%{transform:translateY(-22px) scale(1);opacity:0;}}
+@keyframes phi-live{0%{box-shadow:0 0 0 0 rgba(22,163,74,.55);}70%{box-shadow:0 0 0 9px rgba(22,163,74,0);}100%{box-shadow:0 0 0 0 rgba(22,163,74,0);}}
+@keyframes phi-draw{from{stroke-dashoffset:760;}to{stroke-dashoffset:0;}}
+@keyframes phi-dot{0%{opacity:0;transform:scale(0);}70%{opacity:0;transform:scale(0);}100%{opacity:1;transform:scale(1);}}
+.dstar{position:absolute;background:radial-gradient(circle,#FFFDF5 0%,var(--gold-l) 50%,var(--gold) 100%);clip-path:polygon(50% 0%,55% 45%,100% 50%,55% 55%,50% 100%,45% 55%,0% 50%,45% 45%);animation:phi-spark 3.8s ease-out infinite;}
+"""
+
+doc = f"""<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover, maximum-scale=1, user-scalable=no">
+<title>Halo · Philanthropy</title>
+<link rel="manifest" href="manifest.webmanifest">
+<meta name="theme-color" content="#FBFAFB">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="default">
+<meta name="apple-mobile-web-app-title" content="Halo">
+<link rel="apple-touch-icon" href="icons/apple-touch-icon.png">
+<link rel="icon" type="image/png" sizes="192x192" href="icons/icon-192.png">
+<link rel="stylesheet" href="fonts.css">
+<style>{HEAD_CSS}</style>
+</head>
+<body>
+<div class="phi app" id="app">
+
+{SCREENS_HTML}
+
+{menu_overlay}
+
+</div>
+<script src="lucide.min.js"></script>
+<script src="app.js"></script>
+</body>
+</html>
+"""
+open(OUT, "w", encoding="utf-8").write(doc)
+print("wrote", OUT, len(doc), "bytes;", len(sections), "screens")
+print("screens:", [s.split('data-screen=\"')[1][:12] for s in sections])
